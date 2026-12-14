@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "advanced-neural-studio"
+name = "hydra-ai-1"
 version = "1.0.0"
-description = "A modular PyTorch transformer, training, and inference framework"
+description = "Hydra AI 1: a local, self-training bilingual language model"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -26,9 +26,13 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 ans-train = "advanced_ai.cli.train:main"
 ans-generate = "advanced_ai.cli.generate:main"
 ans-tokenizer = "advanced_ai.cli.tokenizer:main"
+hydra-ai-1 = "advanced_ai.ui.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"advanced_ai.ui" = ["index.html"]
 
 [tool.ruff]
 line-length = 100

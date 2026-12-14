@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
-from ..config import load_config
+from ..config import ExperimentConfig, load_config
 from ..data.dataset import TextDataset
 from ..data.tokenizer import BytePairTokenizer
 from ..model.transformer import GPTConfig, TransformerLanguageModel
@@ -20,6 +20,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def load_or_train_tokenizer(config: ExperimentConfig) -> BytePairTokenizer:
+    tokenizer_path = Path(config.data.tokenizer_file)
+    if tokenizer_path.is_file():
+        return BytePairTokenizer.from_file(tokenizer_path)
+
+    train_path = Path(config.data.train_file)
+    if not train_path.is_file():
+        raise FileNotFoundError(
+            f"Training corpus not found: {train_path}. Add a UTF-8 corpus or configure "
+            "data.train_file before training."
+        )
+
+    tokenizer = BytePairTokenizer.train(
+        files=[train_path],
+        output_path=tokenizer_path,
+        vocab_size=config.model.vocab_size,
+    )
+    return tokenizer
+
+
 def collate(batch: list[dict[str, torch.Tensor]]) -> dict[str, torch.Tensor]:
     return {
         "input_ids": torch.stack([item["input_ids"] for item in batch]),
@@ -30,7 +50,14 @@ def collate(batch: list[dict[str, torch.Tensor]]) -> dict[str, torch.Tensor]:
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
-    tokenizer = BytePairTokenizer.from_file(config.data.tokenizer_file)
+    Trainer.set_seed(config.training.seed)
+    tokenizer = load_or_train_tokenizer(config)
+
+    if config.data.block_size > config.model.block_size:
+        raise ValueError(
+            "data.block_size cannot exceed model.block_size "
+            f"({config.data.block_size} > {config.model.block_size})"
+        )
 
     model_config = GPTConfig(
         vocab_size=tokenizer.vocab_size,
@@ -76,7 +103,7 @@ def main() -> None:
         num_workers=config.data.num_workers,
         pin_memory=True,
         collate_fn=collate,
-        drop_last=True,
+        drop_last=False,
     )
     eval_loader = (
         DataLoader(

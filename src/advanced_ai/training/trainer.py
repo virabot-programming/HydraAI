@@ -118,8 +118,8 @@ class Trainer:
                 raise ImportError("Lion requires the optional package lion-pytorch") from exc
         raise ValueError(f"Unsupported optimizer: {optimizer_name}")
 
-    def set_seed(self) -> None:
-        seed = self.config.training.seed
+    @staticmethod
+    def set_seed(seed: int) -> None:
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
@@ -127,7 +127,7 @@ class Trainer:
             torch.cuda.manual_seed_all(seed)
 
     def train(self) -> None:
-        self.set_seed()
+        self.set_seed(self.config.training.seed)
         if self.config.training.compile_model and hasattr(torch, "compile"):
             self.model = torch.compile(self.model)
         if self.config.training.grad_checkpointing:
@@ -223,6 +223,14 @@ class Trainer:
                     extra={"model_config": self.model.config.__dict__},
                 )
 
+        self.checkpoint.save(
+            name="final",
+            model=self.model,
+            optimizer=self.optimizer,
+            scheduler=self.scheduler,
+            step=self.step,
+            extra={"model_config": self.model.config.__dict__},
+        )
         self.console.print("[bold green]Training complete[/bold green]")
 
     def _next_batch(self) -> dict[str, torch.Tensor]:

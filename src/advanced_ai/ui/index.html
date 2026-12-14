@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Hydra AI 1</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0b1020;
+        color: #e5e7eb;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 15% 0%, #202c53 0, #0b1020 48%); }
+      button, textarea { font: inherit; }
+      .shell { max-width: 880px; margin: 0 auto; padding: 28px 20px 56px; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .brand { display: flex; align-items: center; gap: 13px; }
+      .mark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; background: linear-gradient(140deg, #7c3aed, #22d3ee); color: white; font-size: 21px; font-weight: 800; }
+      h1 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+      .subtitle { margin: 4px 0 0; color: #9ca3af; font-size: 13px; }
+      .languages { display: flex; gap: 4px; padding: 4px; border: 1px solid #29334e; border-radius: 12px; background: #11182a; }
+      .language { border: 0; border-radius: 8px; padding: 7px 10px; background: transparent; color: #9ca3af; cursor: pointer; }
+      .language.active { background: #27345a; color: white; }
+      .panel { margin-top: 30px; border: 1px solid #28324b; border-radius: 20px; background: rgba(17, 24, 39, .88); box-shadow: 0 24px 70px #0005; overflow: hidden; }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px; border-bottom: 1px solid #28324b; }
+      h2 { margin: 0; font-size: 16px; }
+      .status { display: flex; align-items: center; gap: 8px; color: #a5b4fc; font-size: 13px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 12px currentColor; }
+      .status.ready .dot { background: #34d399; }
+      .status.error .dot { background: #fb7185; }
+      .content { padding: 22px; }
+      .intro { margin: 0 0 20px; color: #a7b0c5; line-height: 1.65; font-size: 14px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .button { border: 1px solid #394663; border-radius: 11px; padding: 10px 15px; color: #e5e7eb; background: #19233a; cursor: pointer; transition: .15s ease; }
+      .button:hover { border-color: #7c8db6; transform: translateY(-1px); }
+      .button.primary { border-color: transparent; color: white; background: linear-gradient(110deg, #6d4aff, #4f46e5); font-weight: 650; }
+      .button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+      .divider { height: 1px; margin: 22px 0; background: #28324b; }
+      label { display: block; margin-bottom: 9px; color: #cbd5e1; font-size: 13px; font-weight: 600; }
+      textarea { display: block; width: 100%; min-height: 112px; resize: vertical; border: 1px solid #34405b; border-radius: 12px; padding: 13px 14px; outline: 0; color: #f3f4f6; background: #0d1426; line-height: 1.55; }
+      textarea:focus { border-color: #818cf8; box-shadow: 0 0 0 3px #6366f122; }
+      .generate-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+      .output { min-height: 78px; margin-top: 15px; padding: 14px; border: 1px solid #28324b; border-radius: 12px; color: #d1d5db; background: #0d1426; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .hint { margin: 12px 0 0; color: #7f8ba6; font-size: 12px; line-height: 1.55; }
+      details { margin-top: 18px; color: #9ca3af; font-size: 12px; }
+      summary { cursor: pointer; }
+      pre { max-height: 180px; overflow: auto; padding: 12px; border-radius: 10px; background: #090e1b; white-space: pre-wrap; }
+      footer { margin-top: 17px; color: #71809e; font-size: 11px; line-height: 1.6; }
+      @media (max-width: 560px) {
+        .shell { padding: 20px 13px 40px; }
+        .panel-head { align-items: flex-start; flex-direction: column; }
+        .content { padding: 17px; }
+        h1 { font-size: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div class="brand">
+          <div class="mark" aria-hidden="true">H</div>
+          <div>
+            <h1>Hydra AI 1</h1>
+            <p class="subtitle" data-i18n="subtitle">Yerel, sıfırdan eğitilen dil modeli</p>
+          </div>
+        </div>
+        <nav class="languages" aria-label="Language">
+          <button class="language active" data-lang="tr" aria-pressed="true">TR</button>
+          <button class="language" data-lang="en" aria-pressed="false">EN</button>
+        </nav>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="welcome">Hydra AI 1'e hoş geldin</h2>
+          <div id="status" class="status" role="status" aria-live="polite">
+            <span class="dot"></span><span id="statusText">Hazırlanıyor</span>
+          </div>
+        </div>
+        <div class="content">
+          <p class="intro" data-i18n="intro">
+            İlk açılışta Türkçe ve İngilizce Wikipedia'dan atıflı metinler indirilir ve küçük bir model yerel olarak sıfırdan eğitilir. Eğitim arka planda sürerken bu sayfayı açık tutabilirsin.
+          </p>
+          <div class="actions">
+            <button id="trainButton" class="button" data-i18n="trainAgain">Eğitimi başlat / yeniden dene</button>
+          </div>
+
+          <div class="divider"></div>
+          <label for="prompt" data-i18n="promptLabel">Model için başlangıç metni</label>
+          <textarea id="prompt" maxlength="4000" data-i18n-placeholder="promptPlaceholder" placeholder="Bir cümle yaz; model devamını üretsin."></textarea>
+          <div class="generate-row">
+            <button id="generateButton" class="button primary" disabled data-i18n="generate">Devamını üret</button>
+          </div>
+          <div id="output" class="output">Model çıktısı burada görünecek.</div>
+          <p class="hint" data-i18n="hint">
+            Bu, küçük bir sıfırdan eğitim demosudur; hazır bir sohbet modeli değildir. İlk eğitim sırasında internet bağlantısı gerekir.
+          </p>
+          <details>
+            <summary data-i18n="logs">Eğitim günlüğü</summary>
+            <pre id="logs"></pre>
+          </details>
+          <footer data-i18n="privacy">
+            Eğitim metinleri Wikimedia'dan alınır; kaynak ve CC BY-SA 4.0 atıfları çalışma klasöründeki data/ATTRIBUTION.txt dosyasına yazılır. Bu arayüz konuşmaları saklamaz veya eğitim verisine eklemez.
+          </footer>
+        </div>
+      </section>
+    </main>
+    <script>
+      const copy = {
+        tr: {
+          subtitle: "Yerel, sıfırdan eğitilen dil modeli",
+          welcome: "Hydra AI 1'e hoş geldin",
+          intro: "İlk açılışta Türkçe ve İngilizce Wikipedia'dan atıflı metinler indirilir ve küçük bir model yerel olarak sıfırdan eğitilir. Eğitim arka planda sürerken bu sayfayı açık tutabilirsin.",
+          trainAgain: "Eğitimi başlat / yeniden dene",
+          promptLabel: "Model için başlangıç metni",
+          promptPlaceholder: "Bir cümle yaz; model devamını üretsin.",
+          generate: "Devamını üret",
+          outputPlaceholder: "Model çıktısı burada görünecek.",
+          hint: "Bu, küçük bir sıfırdan eğitim demosudur; hazır bir sohbet modeli değildir. İlk eğitim sırasında internet bağlantısı gerekir.",
+          logs: "Eğitim günlüğü",
+          privacy: "Eğitim metinleri Wikimedia'dan alınır; kaynak ve CC BY-SA 4.0 atıfları çalışma klasöründeki data/ATTRIBUTION.txt dosyasına yazılır. Bu arayüz konuşmaları saklamaz veya eğitim verisine eklemez.",
+          states: { starting: "Başlatılıyor", downloading: "Açık lisanslı veri indiriliyor", training: "Model eğitiliyor", ready: "Model hazır", error: "Hata" },
+          trainStarted: "Eğitim başlatıldı.",
+          trainBusy: "Eğitim zaten çalışıyor veya tamamlandı.",
+          emptyPrompt: "Önce başlangıç metni yaz.",
+          generating: "Metin üretiliyor…",
+          generateError: "Üretim başarısız oldu",
+          outputError: "Bir hata oluştu."
+        },
+        en: {
+          subtitle: "Local language model trained from scratch",
+          welcome: "Welcome to Hydra AI 1",
+          intro: "On first launch, attributed text is downloaded from Turkish and English Wikipedia and a small model is trained locally from scratch. Keep this page open while training runs in the background.",
+          trainAgain: "Start training / retry",
+          promptLabel: "Starting text for the model",
+          promptPlaceholder: "Write a sentence for the model to continue.",
+          generate: "Generate continuation",
+          outputPlaceholder: "The model output will appear here.",
+          hint: "This is a small from-scratch training demo, not a ready-made chat model. An internet connection is needed for the first training run.",
+          logs: "Training log",
+          privacy: "Training text comes from Wikimedia; source links and CC BY-SA 4.0 attribution are saved to data/ATTRIBUTION.txt in the workspace. This UI does not store conversations or add them to training data.",
+          states: { starting: "Starting", downloading: "Downloading open-licensed data", training: "Training model", ready: "Model ready", error: "Error" },
+          trainStarted: "Training started.",
+          trainBusy: "Training is already running or complete.",
+          emptyPrompt: "Enter some starting text first.",
+          generating: "Generating text…",
+          generateError: "Generation failed",
+          outputError: "An error occurred."
+        }
+      };
+      let language = "tr";
+      const statusBox = document.getElementById("status");
+      const statusText = document.getElementById("statusText");
+      const trainButton = document.getElementById("trainButton");
+      const generateButton = document.getElementById("generateButton");
+      const promptInput = document.getElementById("prompt");
+      const output = document.getElementById("output");
+      const logs = document.getElementById("logs");
+
+      function setLanguage(nextLanguage) {
+        language = nextLanguage;
+        document.documentElement.lang = language;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          const key = element.dataset.i18n;
+          element.textContent = copy[language][key];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+          element.placeholder = copy[language][element.dataset.i18nPlaceholder];
+        });
+        if (output.dataset.generated !== "true") {
+          output.textContent = copy[language].outputPlaceholder;
+        }
+        document.querySelectorAll(".language").forEach((button) => {
+          const active = button.dataset.lang === language;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        refreshStatus();
+      }
+
+      async function refreshStatus() {
+        try {
+          const response = await fetch("/api/status");
+          const state = await response.json();
+          statusBox.className = `status ${state.state}`;
+          statusText.textContent = state.state === "error"
+            ? `${copy[language].states.error}: ${state.message}`
+            : copy[language].states[state.state] || state.state;
+          generateButton.disabled = state.state !== "ready";
+          trainButton.disabled = state.state === "downloading" || state.state === "training" || state.state === "ready";
+          logs.textContent = (state.logs || []).join("\n");
+        } catch {
+          statusText.textContent = copy[language].outputError;
+        }
+      }
+
+      document.querySelectorAll(".language").forEach((button) => {
+        button.addEventListener("click", () => setLanguage(button.dataset.lang));
+      });
+      trainButton.addEventListener("click", async () => {
+        const response = await fetch("/api/train", { method: "POST" });
+        const state = await response.json();
+        if (!response.ok) output.textContent = state.message || copy[language].trainBusy;
+        await refreshStatus();
+      });
+      generateButton.addEventListener("click", async () => {
+        const prompt = promptInput.value.trim();
+        if (!prompt) {
+          output.dataset.generated = "false";
+          output.textContent = copy[language].emptyPrompt;
+          return;
+        }
+        output.dataset.generated = "false";
+        generateButton.disabled = true;
+        output.textContent = copy[language].generating;
+        try {
+          const response = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || copy[language].generateError);
+          output.dataset.generated = "true";
+          output.textContent = result.text || copy[language].outputPlaceholder;
+        } catch (error) {
+          output.textContent = `${copy[language].generateError}: ${error.message || copy[language].outputError}`;
+        } finally {
+          await refreshStatus();
+        }
+      });
+      setLanguage("tr");
+      refreshStatus();
+      window.setInterval(refreshStatus, 2000);
+    </script>
+  </body>
+</html>
