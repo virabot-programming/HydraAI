@@ -1,4 +1,4 @@
-# Hydra AI 1
+# HydraAI 1
 
 **Dil / Language:** [Türkçe](#türkçe) | [English](#english)
 
