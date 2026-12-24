@@ -1,4 +1,4 @@
-# HydraAI 1
+# Hydra AI 1
 
 **Dil / Language:** [Türkçe](#türkçe) | [English](#english)
 
@@ -22,11 +22,23 @@ Ardından başlat:
 hydra-ai-1
 ```
 
-Arayüz http://127.0.0.1:7860 adresinde açılır. İlk çalıştırmada Türkçe ve İngilizce Wikipedia'dan küçük bir metin koleksiyonu otomatik indirilir, kaynak atıfları kaydedilir ve küçük Transformer modeli sıfırdan eğitilir. Eğitim arka planda sürerken arayüzden durumunu izleyebilirsin. Sunucu yalnızca yerel bilgisayarda erişime açıktır.
+Arayüz http://127.0.0.1:7860 adresinde açılır.
 
-Arayüzün sağ üstündeki **TR** ve **EN** düğmeleri README ve arayüz dilinden bağımsız olarak arayüz metinlerini Türkçe/İngilizce değiştirir. Bu seçim model çıktısının dilini garanti etmez.
+İlk çalıştırmada Türkçe ve İngilizce Wikipedia'dan küçük bir metin koleksiyonu otomatik indirilir, kaynak atıfları kaydedilir ve küçük Transformer modeli sıfırdan eğitilir.
 
-Varsayılan çalışma klasörü `~/.hydra-ai-1` olur. İndirilen metinler, `data/ATTRIBUTION.txt`, tokenizer, eğitim günlüğü ve model checkpoint'i burada tutulur. Korpus Wikipedia içeriğini CC BY-SA 4.0 lisansıyla kullanır; korpusu yeniden dağıtırken atıf dosyasını sakla.
+Eğitim arka planda sürerken arayüzden durumunu izleyebilirsin.
+
+Sunucu yalnızca yerel bilgisayarda erişime açıktır.
+
+Arayüzün sağ üstündeki **TR** ve **EN** düğmeleri README ve arayüz dilinden bağımsız olarak arayüz metinlerini Türkçe/İngilizce değiştirir.
+
+Bu seçim model çıktısının dilini garanti etmez.
+
+Varsayılan çalışma klasörü `~/.hydra-ai-1` olur.
+
+İndirilen metinler, `data/ATTRIBUTION.txt`, tokenizer, eğitim günlüğü ve model checkpoint'i burada tutulur.
+
+Korpus Wikipedia içeriğini CC BY-SA 4.0 lisansıyla kullanır; korpusu yeniden dağıtırken atıf dosyasını sakla.
 
 Başka klasör veya port seçmek için:
 
@@ -34,31 +46,74 @@ Başka klasör veya port seçmek için:
 hydra-ai-1 --workspace ./hydra-data --port 7861
 ```
 
-### Windows kurulumu (PowerShell)
+### Sorun giderme
 
-Windows'ta Python 3 ve internet bağlantısı gerekir.
+#### Python bulunamıyor
 
-Proje klasöründe PowerShell açıp aşağıdaki adımları uygula:
+Windows'ta Python kurulumunu kontrol et:
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
+py --version
+```
+
+Linux/macOS üzerinde:
+
+```bash
+python --version
+```
+
+Python kurulu değilse aşağıdaki adresten yükle:
+
+https://www.python.org/downloads/
+
+#### Bağımlılıklar yüklenmiyor
+
+Sanal ortamın Python yorumlayıcısını kullandığından emin ol ve hata çıktısını incele.
+
+Gerekirse:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+#### hydra-ai-1 komutu bulunamıyor
+
+Sanal ortamın etkin olduğundan emin ol.
+
+Windows'ta aşağıdaki dosyayı doğrudan çalıştırabilirsin:
+
+```powershell
 .\.venv\Scripts\hydra-ai-1.exe
 ```
 
-Ardından http://127.0.0.1:7860 adresini aç.
+#### Arayüz açılmıyor
 
-İlk çalıştırmada eğitim verileri indirilir ve model eğitimi başlatılır.
+Uygulamanın çalıştığını ve portun boş olduğunu kontrol et.
 
-Bu komutlar sanal ortamı etkinleştirmeden çalışır.
+Alternatif port:
 
-İstersen önce aşağıdaki komutla ortamı etkinleştirebilirsin:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
+```bash
+hydra-ai-1 --port 7861
 ```
 
-PowerShell yürütme ilkeleri etkinleştirmeyi engelliyorsa yukarıdaki doğrudan çalıştırma yöntemini kullan.
+Ardından şu adresi aç:
+
+http://127.0.0.1:7861
+
+#### İlk korpus indirmesi başarısız
+
+- İnternet bağlantısını kontrol et.
+- Terminaldeki hata mesajlarını incele.
+- Çalışma klasörüne yazma iznini kontrol et.
+
+#### Eğitim yavaş veya sonuçlar hatalı
+
+Bu, küçük bir modeli sıfırdan eğiten deneysel bir demodur.
+
+Donanıma ve veri miktarına göre eğitim süresi değişir.
+
+Çıktıların doğru olması garanti değildir.
 
 ### Sınırlamalar
 
@@ -81,7 +136,7 @@ ans-generate --checkpoint artifacts/checkpoints/final.pt --prompt "Merhaba"
 ### Proje yapısı
 
 - `src/advanced_ai/model/` - Decoder-only Transformer ve dikkat bileşenleri
-- `src/advanced_ai/data/` - Tokenizer ve dil modeli veri kümeleri
+- `src/advanced_ai/data modeli veri kümeleri
 - `src/advanced_ai/training/` - Eğitim döngüsü, zamanlayıcı ve checkpoint'ler
 - `src/advanced_ai/ui/` - Yerel web arayüzü ve otomatik korpus hazırlama
 - `src/advanced_ai/cli/` - Eğitim ve metin üretimi komutları
@@ -91,7 +146,9 @@ ans-generate --checkpoint artifacts/checkpoints/final.pt --prompt "Merhaba"
 
 ## English
 
-Hydra AI 1 is a small, local language-model training demo built with PyTorch. It trains from scratch on Turkish and English text and does not use pretrained model weights.
+Hydra AI 1 is a small, local language-model training demo built with PyTorch.
+
+It trains from scratch on Turkish and English text and does not use pretrained model weights.
 
 ### Launch the UI and train
 
@@ -133,31 +190,78 @@ To choose another workspace or port:
 hydra-ai-1 --workspace ./hydra-data --port 7861
 ```
 
-### Windows installation (PowerShell)
+### Troubleshooting
 
-On Windows, install Python 3 and ensure you have an internet connection.
+#### Python Is Not Found
 
-Open PowerShell in the project directory:
+Check your Python installation.
+
+Windows:
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
+py --version
+```
+
+Linux/macOS:
+
+```bash
+python --version
+```
+
+If Python is unavailable, download it from:
+
+https://www.python.org/downloads/
+
+#### Dependency Installation Fails
+
+Confirm that you are using the virtual environment's Python interpreter.
+
+Inspect the installation error messages.
+
+If necessary, try:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+#### hydra-ai-1 Command Is Not Found
+
+Make sure the virtual environment is active.
+
+On Windows, you can directly run:
+
+```powershell
 .\.venv\Scripts\hydra-ai-1.exe
 ```
 
-Then visit http://127.0.0.1:7860.
+#### Web Interface Does Not Open
 
-The first run downloads the training corpus and starts model training.
+Confirm that the application is running and the configured port is available.
 
-These commands work without activating the virtual environment.
+Try another port:
 
-Optionally, activate it with:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
+```bash
+hydra-ai-1 --port 7861
 ```
 
-If PowerShell execution policies prevent activation, use the direct executable commands above.
+Then visit:
+
+http://127.0.0.1:7861
+
+#### Initial Corpus Download Fails
+
+- Check your internet connection.
+- Review terminal error messages.
+- Verify that the workspace is writable.
+
+#### Training Is Slow or Generated Text Is Inaccurate
+
+Hydra AI is an experimental language-model training demo.
+
+Training performance depends on hardware and dataset size.
+
+Generated text may be incomplete, inaccurate, or inconsistent.
 
 ### Limitations
 
